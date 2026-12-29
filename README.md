@@ -55,21 +55,13 @@ curl -fL "https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/
     -o submodules/Depth-Anything-V2/checkpoints/depth_anything_v2_vitl.pth
 ```
 
-**Depth maps and scale alignment.** Generate one relative inverse-depth map per undistorted image. Then use the [depth alignment script](https://github.com/graphdeco-inria/hierarchical-3d-gaussians/blob/main/preprocess/make_depth_scale.py) to estimate a scale and offset for each view from the sparse COLMAP points.
+**Depth maps and scale alignment.** From the GS-TDOM root, run [`preprocess/generate_depth.py`](./preprocess/generate_depth.py) with the Depth Anything V2 checkpoint prepared above. Pass the scene directory containing `images/` and `sparse/0/` as `--project_dir`.
 
 ```bash
-# 1. Generate depth maps for the scene
-(
-    cd submodules/Depth-Anything-V2
-    python run.py --encoder vitl --img-path "$SCENE/images" \
-        --outdir "$SCENE/depth" --pred-only --grayscale
-)
-
-# 2. Align the depth maps with the COLMAP reconstruction
-git clone --depth 1 https://github.com/graphdeco-inria/hierarchical-3d-gaussians.git ../hierarchical-3d-gaussians
-python ../hierarchical-3d-gaussians/preprocess/make_depth_scale.py \
-    --base_dir "$SCENE" --depths_dir "$SCENE/depth"
+python preprocess/generate_depth.py --project_dir "$SCENE" --depth_generator Depth-Anything-V2
 ```
+
+The script saves one relative inverse-depth PNG per undistorted image in `$SCENE/depth/`. It then calls [`make_depth_scale.py`](./preprocess/make_depth_scale.py) to estimate each view's scale and offset from the sparse COLMAP points and save them in `$SCENE/sparse/0/depth_params.json`.
 
 The prepared scene should have the following layout. Each depth PNG must share its source image's filename stem.
 
