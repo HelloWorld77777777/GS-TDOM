@@ -28,7 +28,7 @@ python -m pip install --no-build-isolation ./submodules/diff-gaussian-rasterizat
 
 ### Data & Pretrained models
 
-**NPU DroneMap.** We use the NPU DroneMap dataset introduced by Bu et al. in [Map2DFusion](https://doi.org/10.1109/IROS.2016.7759672). [Tortho-Gaussian](https://github.com/xwangSGG/Tortho_Gaussian#data-and-preparation) links to the dataset shared by Chen et al. for [Ortho-NeRF](https://doi.org/10.1080/10095020.2023.2296014).
+**NPU DroneMap.** We use the NPU DroneMap dataset introduced by Bu et al. in [Map2DFusion](https://doi.org/10.1109/IROS.2016.7759672). The download below provides the data shared by Chen et al. for [Ortho-NeRF](https://doi.org/10.1080/10095020.2023.2296014).
 
 > [**Download NPU DroneMap from Baidu Netdisk**](https://pan.baidu.com/s/1bW-4qtNzJzdQAo8QdOG-KA?pwd=vaxv) · Access code `vaxv`
 
@@ -38,12 +38,13 @@ Extract one scene, such as `phantom3-freeway-kfs`. Set `SCENE` to its absolute p
 SCENE=/path/to/phantom3-freeway-kfs
 ```
 
-**Camera poses and sparse points.** Skip this step if the scene already contains undistorted images in `images/` and a binary COLMAP model in `sparse/0/`. Otherwise, install [COLMAP](https://colmap.github.io/install.html), place the raw images in `$SCENE/input/` and run [Tortho-Gaussian's conversion script](https://github.com/xwangSGG/Tortho_Gaussian/blob/main/convert.py).
+**Camera calibration and sparse reconstruction.** Install [COLMAP](https://colmap.github.io/install.html) (tested with 3.9.1) and make sure the `colmap` command is on your `PATH`. Place the raw images from one camera in `$SCENE/input/`. From the GS-TDOM root, run [`convert.py`](./convert.py) to estimate camera poses, reconstruct a sparse point cloud and undistort the images.
 
 ```bash
-git clone --depth 1 https://github.com/xwangSGG/Tortho_Gaussian.git ../Tortho_Gaussian
-python ../Tortho_Gaussian/convert.py -s "$SCENE"
+python convert.py -s "$SCENE"
 ```
+
+The script writes undistorted images to `$SCENE/images/` and the corresponding COLMAP model to `$SCENE/sparse/0/`. If you already have these images and the matching `cameras.bin`, `images.bin` and `points3D.bin`, skip conversion and proceed to depth estimation.
 
 **Weights for monocular depth estimation.** Following [Hierarchical 3D Gaussians](https://github.com/graphdeco-inria/hierarchical-3d-gaussians#weights-for-monocular-depth-estimation), we use [Depth Anything V2](https://github.com/DepthAnything/Depth-Anything-V2) with the ViT-L backbone. Download [Depth-Anything-V2-Large](https://huggingface.co/depth-anything/Depth-Anything-V2-Large/resolve/main/depth_anything_v2_vitl.pth?download=true) to `submodules/Depth-Anything-V2/checkpoints/` using the commands below.
 
