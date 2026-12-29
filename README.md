@@ -78,51 +78,11 @@ phantom3-freeway-kfs/
     └── depth_params.json
 ```
 
-### Training
-
-With the `gs` environment active, run [`train.py`](./train.py) from the GS-TDOM root. Use the same `SCENE` as above and a separate `MODEL` directory for each run.
+### Training, rendering and evaluation
 
 ```bash
 MODEL=./output/phantom3-freeway-kfs
 python train.py -s "$SCENE" -m "$MODEL" -r 2 --eval --iterations 35000 --disable_viewer
-```
-
-**Input resolution.** The main NPU DroneMap experiments use `-r 2` (η = 1/2). Keep the undistorted images in `$SCENE/images/` at their native size. The loader divides both width and height by two and rounds each dimension to the nearest pixel. For example, our undistorted `phantom3-freeway-kfs` images are 1899 × 1071 pixels, giving 950 × 536 pixels at `-r 2`.
-
-For the `phantom3-ieu` resolution study, train a separate model for each setting. Use `-r 1` explicitly for full resolution. Omitting `-r` during training enables automatic downsampling for images wider than 1600 pixels.
-
-| Width and height ratio (η) | Training flag |
-| --- | --- |
-| 1 | `-r 1` |
-| **1/2** | **`-r 2`** |
-| 1/4 | `-r 4` |
-| 1/8 | `-r 8` |
-
-**Test split.** With `--eval`, the loader sorts registered images by filename and holds out every eighth image starting with the first (indices 0, 8, 16, …). The remaining views are used for training.
-
-The default run includes 30,000 optimization iterations followed by 5,000 iterations with opacity-based Gaussian pruning. The final saved model is `$MODEL/point_cloud/iteration_35000/point_cloud.ply`.
-
-### Rendering
-
-Run [`render.py`](./render.py) to render the held-out **perspective views** for image quality evaluation. Keep the prepared scene at its original path. The command below reads the split and resolution from `$MODEL/cfg_args`, so predictions and reference images use the same resolution as training. The `-r` flag controls image dimensions, independently of the TDOM pixel spacing.
-
-```bash
 python render.py -m "$MODEL" --iteration 35000 --skip_train
-```
-
-Each prediction in `$MODEL/test/ours_35000/renders/` has a matching reference image in `$MODEL/test/ours_35000/gt/`. Omit `--skip_train` to also render the training views.
-
-### Metrics
-
-Run [`metrics.py`](./metrics.py) to evaluate all rendered iterations under `$MODEL/test/`. The first run downloads the VGG16 and LPIPS weights if they are not already cached.
-
-```bash
 python metrics.py -m "$MODEL"
 ```
-
-The script computes PSNR (dB, higher is better), SSIM (higher is better) and LPIPS (VGG, lower is better) on paired test images. These scores measure perspective view synthesis quality. They do not measure the planimetric accuracy of a TDOM.
-
-| Output | Contents |
-| --- | --- |
-| `$MODEL/results.json` | Mean of each metric over the test views, grouped by rendered iteration |
-| `$MODEL/per_view.json` | Individual scores keyed by iteration, metric and image filename |
