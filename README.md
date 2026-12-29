@@ -32,7 +32,11 @@ python -m pip install --no-build-isolation ./submodules/diff-gaussian-rasterizat
 
 > [**Download NPU DroneMap from Baidu Netdisk**](https://pan.baidu.com/s/1bW-4qtNzJzdQAo8QdOG-KA?pwd=vaxv) · Access code `vaxv`
 
-Extract one scene, such as `phantom3-freeway-kfs`. Set `SCENE` to its absolute path and run the remaining commands from the GS-TDOM root in the same shell. On Windows, use a path without spaces or non-ASCII characters.
+**CUG.** We collected the CUG dataset for the GS-TDOM experiments.
+
+> [**Download CUG from Baidu Netdisk**](https://pan.baidu.com/s/1eafSTfDRNv13LnP97j2plQ?pwd=iba2) · Access code `iba2`
+
+Extract one scene, such as `phantom3-freeway-kfs` from NPU DroneMap. Set `SCENE` to its absolute path and run the remaining commands from the GS-TDOM root in the same shell. On Windows, use a path without spaces or non-ASCII characters.
 
 ```bash
 SCENE=/path/to/phantom3-freeway-kfs
